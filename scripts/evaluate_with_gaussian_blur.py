@@ -13,6 +13,7 @@ from utils.data import get_datasets, get_dataloaders
 from utils.results import update_results
 
 
+BATCH_SIZE = 8192
 MC_SAMPLES = 10
 KERNEL_SIZES = (1, 3, 5, 7, 9)
 
@@ -22,6 +23,7 @@ SEEDS = (DEFAULT_SEED, 21, 63)
 # [(key, config, run directory), ...]; checkpoints are "<run dir>_seed_<seed>/checkpoints/best.pt"
 RUNS = (
     ("mnist", "configs/mnist/lenet_baseline.yaml", "runs/lenet_mnist_baseline_v4"),
+    ("emnist-digits", "configs/emnist-digits/lenet.yaml", "runs/lenet_emnist-digits"),
     ("emnist", "configs/emnist-letters/lenet_baseline.yaml", "runs/lenet_emnist-letters_baseline_v2"),
     ("emnist-10", "configs/emnist-letters-10/lenet.yaml", "runs/lenet_emnist-letters-10_v2"),
     ("emnist-18", "configs/emnist-letters-18/lenet.yaml", "runs/lenet_emnist-letters-18_v2"),
@@ -55,7 +57,7 @@ def evaluate_checkpoint(key: str, config_path: str, checkpoint_path: str, output
         _, _, test_loader = get_dataloaders(
             train_dataset=train_dataset,
             test_dataset=test_dataset,
-            batch_size=config.data.batch_size,
+            batch_size=BATCH_SIZE,
             num_workers=config.data.num_workers,
             use_cuda=torch.cuda.is_available(),
             dataset_transform=dataset_transform,
