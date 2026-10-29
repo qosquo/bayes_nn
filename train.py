@@ -205,6 +205,7 @@ def main(config_path: str | None, save: bool, save_interval: int,
     optimizer = optim.Adam(model.parameters(), lr=config.training.learning_rate)
     scheduler = ReduceLROnPlateau(optimizer, patience=config.scheduler.patience)
     best_val_loss = np.inf
+    epochs_no_improvement = 0
 
     # Resume if checkpoint exists
     start_epoch = 0
@@ -246,6 +247,18 @@ Validation: loss={val_nll:.6f}
 Validation Accuracy={val_acc * 100:.2f}%
 """)
 
+        # Track best validation loss and epochs without improvement
+        improved = val_nll < best_val_loss
+        if improved:
+            best_val_loss = val_nll
+            epochs_no_improvement = 0
+        else:
+            epochs_no_improvement += 1
+            patience = config.training.early_stopping_patience
+            if patience and epochs_no_improvement >= patience:
+                click.echo(f"Early stopping: validation loss did not improve for {patience} epochs.")
+                break
+
         # If save flag is not set, skip saving checkpoints
         if not save:
             continue
@@ -263,9 +276,8 @@ Validation Accuracy={val_acc * 100:.2f}%
             "cuda_rng_state": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
         }
 
-        if val_nll < best_val_loss and epoch > config.training.warmup_epochs:
-            click.echo(f"Validation loss decreased ({best_val_loss:.6f} --> {val_nll:.6f}).  Saving model ...")
-            best_val_loss = val_nll
+        if improved:
+            click.echo(f"Validation loss improved to {val_nll:.6f}.  Saving model ...")
             save_checkpoint(
                 path=str(run_dir / "checkpoints" / "best.pt"),
                 **checkpoint_kwargs

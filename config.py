@@ -39,6 +39,7 @@ class TrainingConfig:
     mc_samples: int
     beta_schedule: str
     warmup_epochs: int
+    early_stopping_patience: int | None = None
 
 
 @dataclass
