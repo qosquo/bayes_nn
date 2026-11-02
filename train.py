@@ -67,11 +67,17 @@ def train(model: nn.Module, criterion: nn.Module, optimizer: optim.Optimizer, tr
         beta = compute_beta(batch_idx, M, beta_schedule, warmup_factor)
 
         output_ = []
+        log_var_post_ = []
+        log_prior_ = []
         kl_ = []
         for _ in range(mc_samples):
             output_.append(F.log_softmax(model(x), dim=1))
+            log_var_post_.append(model.log_var_posterior())
+            log_prior_.append(model.log_prior())
             kl_.append(model.kl_divergence())
         output = torch.logsumexp(torch.stack(output_), dim=0) - math.log(mc_samples)
+        log_var_posterior = torch.mean(torch.stack(log_var_post_), dim=0)
+        log_prior = torch.mean(torch.stack(log_prior_), dim=0)
         kl = torch.mean(torch.stack(kl_), dim=0)
         loss = criterion(output, y, kl, beta)
         loss.backward()
@@ -94,12 +100,13 @@ def train(model: nn.Module, criterion: nn.Module, optimizer: optim.Optimizer, tr
         # TensorBoard logging
         if writer:
             step = epoch * M + batch_idx
-            if batch_idx % 100 == 0:
+            if batch_idx % 20 == 0:
                 writer.add_scalar("train/batch_accuracy", batch_acc, step)
                 writer.add_scalar("train/nll", nll.item(), step)
                 writer.add_scalar("train/kl_divergence", kl.item(), step)
-            if batch_idx % 20 == 0:
                 writer.add_scalar("train/loss", loss.item(), step)
+                writer.add_scalar('train/log_prior', log_prior, step)
+                writer.add_scalar('train/log_variational_posterior', log_var_posterior, step)
 
     if writer:
         writer.add_scalar("train/epoch_accuracy", accuracy / M, epoch)
@@ -133,7 +140,6 @@ def test(model: BayesianModel, criterion: nn.Module, test_loader: DataLoader, de
     if writer:
         writer.add_scalar("test/accuracy", accuracy, epoch)
         writer.add_scalar("test/nll", test_nll, epoch)
-        writer.add_scalar("test/kl_divergence", test_kl, epoch)
 
     return test_nll, accuracy
 

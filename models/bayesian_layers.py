@@ -109,10 +109,25 @@ class BayesianConv2d(_BayesianLayerBase):
 class BayesianModel(nn.Module):
     """Base class for Bayesian neural networks, providing kl_divergence()."""
 
-    def kl_divergence(self) -> Tensor | float:
-        """Returns KL[q(w|theta) || P(w)] summed over all Bayesian layers."""
-        kl: Tensor | float = 0
+    def log_var_posterior(self) -> Tensor | float:
+        """Returns log q(w|theta) summed over all Bayesian layers."""
+        log_post: Tensor | float = 0
         for module in self.modules():
             if isinstance(module, (BayesianLinear, BayesianConv2d)):
-                kl += (module.log_var_posterior - module.log_prior)
-        return kl
+                log_post += module.log_var_posterior
+        return log_post
+
+    def log_prior(self) -> Tensor | float:
+        """Returns log P(w) summed over all Bayesian layers."""
+        log_prior: Tensor | float = 0
+        for module in self.modules():
+            if isinstance(module, (BayesianLinear, BayesianConv2d)):
+                log_prior += module.log_prior
+        return log_prior
+
+    def kl_divergence(self) -> Tensor | float:
+        """Returns KL[q(w|theta) || P(w)] summed over all Bayesian layers."""
+        if self.training:
+            return self.log_var_posterior() - self.log_prior()
+        else:
+            return 0
