@@ -7,7 +7,7 @@ from torch import Tensor
 from torch.utils.data import DataLoader
 from torchmetrics.classification import MulticlassCalibrationError, BinaryCalibrationError
 import matplotlib.pyplot as plt
-from utils.uncertainty import mc_predict
+from bayes_nn.utils.uncertainty import mc_predict
 
 
 def expected_calibration_error(

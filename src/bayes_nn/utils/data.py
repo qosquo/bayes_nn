@@ -8,8 +8,8 @@ from itertools import islice
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
-from config import load_callable
-from utils import import_attr
+from bayes_nn.config import load_callable
+from bayes_nn.utils import import_attr
 
 def filter_classes(dataset: Dataset, selected_classes: list[int]) -> Subset:
     targets = getattr(dataset, "targets").detach().clone()

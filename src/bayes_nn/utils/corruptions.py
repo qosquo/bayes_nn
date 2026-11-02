@@ -8,7 +8,7 @@ import torch
 import torch.nn as nn
 from torch import Tensor
 
-from utils.uncertainty import quantify_uncertainties, mc_predict
+from bayes_nn.utils.uncertainty import quantify_uncertainties, mc_predict
 
 
 def gaussian_blur(img: Tensor, kernel_size: int) -> Tensor:

@@ -1,7 +1,7 @@
 from torch import Tensor, nn
 import torch.nn.functional as F
 
-from models.bayesian_layers import BayesianConv2d, BayesianLinear, BayesianModel
+from bayes_nn.models.bayesian_layers import BayesianConv2d, BayesianLinear, BayesianModel
 
 
 class Net(BayesianModel):

@@ -1,6 +1,6 @@
 from torch import Tensor, nn
 
-from models.bayesian_layers import BayesianLinear, BayesianModel
+from bayes_nn.models.bayesian_layers import BayesianLinear, BayesianModel
 
 
 class Net(BayesianModel):

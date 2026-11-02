@@ -9,8 +9,8 @@ import torch
 import torch.nn as nn
 from torch import Tensor
 
-from models.bayesian_layers import BayesianLinear, BayesianConv2d, BayesianModel
-from moped import init_moped_params
+from bayes_nn.models.bayesian_layers import BayesianLinear, BayesianConv2d, BayesianModel
+from bayes_nn.moped import init_moped_params
 
 
 def _convert_module(module: nn.Module, delta: float) -> nn.Module:

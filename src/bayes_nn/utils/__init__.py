@@ -4,8 +4,8 @@ from pathlib import Path
 from typing import Any
 
 import torch
-from torch.utils.data import DataLoader, Subset, random_split
-from torchvision import datasets, transforms
+from torch.utils.data import Subset
+from torchvision import transforms
 
 
 def import_attr(path: str, attr: str) -> Any:
