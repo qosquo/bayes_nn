@@ -7,13 +7,6 @@ from torchvision import datasets, transforms
 from dataclasses import dataclass
 
 
-DATASETS = {
-    "MNIST": datasets.MNIST,
-    "EMNIST": datasets.EMNIST,
-    "FashionMNIST": datasets.FashionMNIST,
-    "CIFAR10": datasets.CIFAR10,
-}
-
 @dataclass
 class ModelConfig:
     name: str
@@ -87,9 +80,3 @@ def load_config(path: str) -> Config:
         prior=PriorConfig(**raw["prior"]),
         scheduler=SchedulerConfig(**raw["scheduler"]),
     )
-
-def get_dataset(name: str):
-    try:
-        return DATASETS[name]
-    except KeyError:
-        raise ValueError(f"Unknown dataset: {name}")
